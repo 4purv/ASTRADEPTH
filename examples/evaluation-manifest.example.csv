@@ -1,0 +1,3 @@
+prediction,reference,landscape
+../data/predictions/urban_dsm.tif,../data/references/urban_lidar.tif,urban
+../data/predictions/hilly_dsm.tif,../data/references/hilly_lidar.tif,hilly

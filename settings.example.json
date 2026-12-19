@@ -1,0 +1,7 @@
+{
+  "OPENTOPOGRAPHY_API_KEY": "",
+  "ASTRA_DEM_PROVIDER": "auto",
+  "ASTRA_LLM_ENDPOINT": "",
+  "ASTRA_LLM_API_KEY": "",
+  "ASTRA_LLM_MODEL": ""
+}

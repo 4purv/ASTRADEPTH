@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#0d1419"><title>ASTRADEPTH | Terrain studio</title></head><body>
+<div id="app">
+  <header><a class="brand" href="/"><span class="brandmark">△</span> ASTRA<span>DEPTH</span></a><span class="workspace-label">TERRAIN STUDIO <i>/</i> LOCAL WORKSPACE</span><span id="health" class="health">Connecting…</span></header>
+  <div class="workspace">
+    <aside>
+      <div class="eyebrow">01 / SOURCE IMAGERY</div><h1>A new perspective<br> on your terrain.</h1><p class="intro">Single-view imagery. Estimated elevation.<br>An environment you can explore.</p>
+      <form id="upload-form">
+        <label class="dropzone" id="dropzone" for="image"><span class="upload-symbol">↥</span><strong id="file-label">Drop your aerial image here</strong><span>or click to browse</span><small>PNG, JPG or RGB GeoTIFF · up to 128 MB</small><input required id="image" name="image" type="file" accept=".png,.jpg,.jpeg,.tif,.tiff"></label>
+        <div class="field"><label for="landscape">Landscape type</label><select name="landscape" id="landscape"><option value="urban">Urban / built environment</option><option value="sparse">Sparse / open landscape</option><option value="hilly">Hilly / mountainous</option><option value="forested">Forested</option></select></div>
+        <div class="automatic-note"><strong>Automatic reconstruction</strong><p>GeoTIFF coordinates → covering DEM tiles → metric terrain.<br>PNG / JPG → monocular model → relative heights.</p><small>Missing DEM tiles download once and stay cached. Accuracy is reported only when checked against an independent reference.</small></div>
+        <label class="field">Inference detail<select name="quality"><option value="standard">Whole scene · faster</option><option value="detail">Overlapping tiles · finer detail, slower</option></select></label>
+        <details><summary>Advanced options <span>Optional</span></summary><p>Automatic DEM lookup is the default. Use surveyed anchors below to override it.</p>
+          <label class="field" for="dem-provider">Automatic DEM provider<select id="dem-provider" name="dem_provider"><option value="auto">Auto · configured source</option><option value="opentopography">OpenTopography · SRTM GL1 (30 m)</option><option value="tilezen">Tilezen · SRTM-derived mixed sources</option></select></label>
+          <p id="provider-status">Checking local provider configuration…</p>
+          <label class="file-field">DEM / SRTM raster<input name="dem" type="file" accept=".tif,.tiff,.hgt"></label>
+          <label class="file-field">GCPs (JSON; takes priority)<input name="gcps" type="file" accept=".json"></label>
+          <label class="field">Anchor vertical datum<select name="datum"><option value="unknown">Unspecified</option><option value="EGM96">EGM96 · SRTM</option><option value="EGM2008">EGM2008</option><option value="NAVD88">NAVD88 · DC LiDAR</option><option value="ellipsoidal">Ellipsoidal</option><option value="local">Local datum</option></select></label>
+          <p>GCP format: [{"row": 0, "col": 0, "elevation": 120.5}, …]. Rows and columns are zero-based pixel indices; elevation is in metres.</p>
+        <p>Optional independent accuracy check. Calibration data cannot validate itself.</p><label class="file-field">Reference DSM / same-grid nDSM<input name="reference" type="file" accept=".tif,.tiff"></label><label class="check"><input name="reference_confirmed" type="checkbox" value="true"> I confirm an independent, aligned reference and matching units/datum for absolute heights.</label>
+        <label class="field">Known-image retrieval<select name="auto_match"><option value="false">Off · model prediction (recommended)</option><option value="true">Reuse known dataset labels · demonstration only</option></select></label></details>
+        <label class="check"><input name="invert" type="checkbox" value="true"> Reverse relative height orientation</label>
+        <button type="submit" class="primary" id="submit">Generate terrain <span>↗</span></button>
+      </form>
+      <div id="status" role="status" aria-live="polite" class="status">Ready for your first image</div><progress id="progress" max="100" value="0" hidden></progress>
+      <div class="recent"><div class="eyebrow">RECENT RECONSTRUCTIONS</div><div id="history">No reconstructions yet</div></div>
+      <div class="local-note"><span>◉</span> Processing stays on this computer.<br><small>Research baseline · accuracy requires validation.</small></div>
+    </aside>
+    <main>
+      <div class="viewer-header"><div><div class="eyebrow">02 / TERRAIN EXPLORER</div><h2 id="scene-title">Your landscape, in a new dimension.</h2></div><span class="badge" id="mode">NO SCENE</span></div>
+      <label class="field">Displayed surface<select id="surface-choice" disabled><option value="elevation">Elevation result</option><option value="relative">Model structure · relative heights</option></select></label>
+      <p id="surface-note" class="status" role="status"></p>
+      <div class="viewer" id="viewer"><canvas id="renderCanvas" aria-label="Interactive 3D terrain" tabindex="0"></canvas>
+        <div class="empty-state" id="empty"><div class="contours"><svg viewBox="0 0 400 260" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><path d="M25 178Q55 120 112 151T206 84T376 85L393 191Q313 171 272 221T150 210T25 235Z"/><path d="M49 177Q85 139 129 165T217 112T357 110L367 176Q311 157 265 196T159 187T49 210Z"/><path d="M87 177Q113 162 151 179T231 137T329 129L337 163Q294 154 258 176T167 176Z"/><path d="M204 161Q254 128 310 145Q272 154 248 170T204 161Z"/><path d="M12 141Q66 78 114 122T189 62T385 52"/><path d="M19 103Q75 55 123 93T185 32T363 20"/></g></svg></div><h3>From pixels to perspective.</h3><p>Upload an optical image to reconstruct<br>and explore its estimated surface.</p><div class="empty-tags"><span>RGB imagery</span><b>→</b><span>Elevation</span><b>→</b><span>3D terrain</span></div></div>
+        <div class="viewer-top"><span id="scene-info">LOCAL TERRAIN VIEW</span><span class="north">N ↑</span></div>
+        <div class="toolbar"><button id="orbit" disabled class="active">Orbit</button><button id="fly" disabled>Fly · WASD</button><button id="reset" disabled>Reset view</button><span class="divider"></span><label for="exaggeration">Relief <output id="exaggeration-value">1×</output></label><input id="exaggeration" aria-label="Vertical exaggeration" type="range" min="0.2" max="5" value="1" step="0.1" disabled><button id="wireframe" disabled>Wireframe</button><button id="fullscreen">⛶</button></div>
+        <div class="viewer-bottom"><span id="controls-hint">Drag to orbit · Scroll to zoom · Click to inspect</span><span id="fps">— FPS</span></div>
+        <div id="inspection" hidden class="inspection"></div>
+      </div>
+      <div class="results"><div class="results-heading"><div><div class="eyebrow">03 / SURFACE ANALYSIS</div><h2>Elevation & quality</h2></div><div id="downloads"></div></div>
+        <div class="stats"><div><span>MINIMUM</span><strong id="min-value">—</strong></div><div><span>MAXIMUM</span><strong id="max-value">—</strong></div><div><span>RASTER SIZE</span><strong id="size-value">—</strong></div><div><span>REFERENCE RMSE</span><strong id="rmse-value">—</strong></div></div>
+        <div class="measurement-controls"><button id="measure-base" disabled>Use selected point as height baseline</button><button id="measure-clear" disabled>Clear measurement</button><p id="measurement" aria-live="polite">Click terrain to read the full-resolution elevation raster. Select a ground point as baseline, then a roof point to estimate their height difference.</p></div>
+        <div id="report" class="report">Reconstruction details and independent validation metrics will appear here.</div>
+      </div>
+      <section class="assistant-panel" aria-labelledby="assistant-heading">
+        <div class="results-heading"><div><div class="eyebrow">04 / REPORT ASSISTANT</div><h2 id="assistant-heading">Understand this reconstruction</h2></div><span id="chat-mode" class="badge">REMOTE AI</span></div>
+        <p id="chat-privacy">Asking sends selected report facts and conversation text to your configured remote LLM. Images are not sent.</p>
+        <p id="chat-note">Open a completed reconstruction for a processing summary and practical next steps.</p>
+        <div class="chat-suggestions" id="chat-suggestions"><button disabled>Processing summary</button><button disabled>Accuracy</button><button disabled>Flood / disaster screening</button><button disabled>Landslides</button><button disabled>Urban planning</button><button disabled>Forestry</button><button disabled>Infrastructure</button></div>
+        <div id="chat-log" role="log" aria-live="polite" aria-label="Report conversation"></div>
+        <details id="chat-evidence" hidden><summary>Saved report facts</summary><p id="chat-facts"></p><a id="chat-source" target="_blank" rel="noreferrer">Read processing report ↗</a></details>
+        <form id="chat-form"><label for="chat-input">Ask about this result</label><div class="chat-entry"><input id="chat-input" maxlength="2000" placeholder="How could I use this for flood screening?" required disabled><button id="chat-send" type="submit" disabled>Ask</button></div></form>
+        <button id="chat-download" disabled>↓ Download conversation (.txt)</button>
+      </section>
+    </main>
+  </div><footer>ASTRADEPTH <span>SINGLE-VIEW ELEVATION LAB</span><a href="/docs" target="_blank" rel="noreferrer">API documentation ↗</a></footer>
+</div><script type="module" src="/src/main.js"></script></body></html>
+

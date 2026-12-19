@@ -1,0 +1,3 @@
+image,height,split,group
+../data/gamus/images/train/CITY_A_TILE_RGB.h5,../data/gamus/heights/train/CITY_A_TILE_AGL.h5,train,city_a
+../data/gamus/images/val/CITY_B_TILE_RGB.h5,../data/gamus/heights/val/CITY_B_TILE_AGL.h5,val,city_b
